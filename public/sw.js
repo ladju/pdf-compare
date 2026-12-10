@@ -1,11 +1,11 @@
-const CACHE_NAME = 'pdf-diff-v7';
+const CACHE_NAME = 'pdf-diff-v8';
 
 const ASSETS = [
   './',
   './index.html',
-  './styles.css?v=7',
-  './app.js?v=7',
-  './vendor/diff/diff.min.js?v=7',
+  './styles.css?v=8',
+  './app.js?v=8',
+  './vendor/diff/diff.min.js?v=8',
   './vendor/pdfjs/pdf.min.mjs',
   './vendor/pdfjs/pdf.worker.min.mjs',
   './samples/samples.js',

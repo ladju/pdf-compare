@@ -119,6 +119,11 @@ body {
   color: var(--text-muted);
 }
 
+.brand-author {
+  font-weight: 600;
+  color: var(--text);
+}
+
 .topbar-actions {
   display: flex;
   align-items: center;
