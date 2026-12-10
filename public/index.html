@@ -8,7 +8,7 @@
   <meta name="theme-color" content="#2563eb" />
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232563eb' stroke-width='2'><path d='M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z'/><polyline points='14 2 14 8 20 8'/></svg>" />
-  <link rel="stylesheet" href="./styles.css?v=9" />
+  <link rel="stylesheet" href="./styles.css?v=10" />
 </head>
 <body>
   <header class="topbar">
@@ -29,6 +29,9 @@
       <div class="topbar-actions">
         <button id="load-samples-btn" class="btn btn-secondary" type="button">
           Load Sample PDFs
+        </button>
+        <button id="reset-btn" class="btn btn-secondary" type="button" disabled title="Remove attached PDFs">
+          Reset
         </button>
         <button id="export-report-btn" class="btn btn-secondary" type="button" disabled>
           Export Report
@@ -228,7 +231,11 @@
   <div id="inspector-modal" class="inspector-modal" role="dialog" aria-modal="true" aria-label="Visual Page Inspector" hidden>
     <div class="inspector-toolbar">
       <div class="inspector-left">
-        <span id="inspector-title" class="inspector-title">Page 1</span>
+        <div class="inspector-page-nav">
+          <button id="insp-prev-page" class="btn btn-sm" type="button" title="Previous page (Left arrow)" aria-label="Previous page">&larr;</button>
+          <span id="inspector-title" class="inspector-title">Page 1 / 1</span>
+          <button id="insp-next-page" class="btn btn-sm" type="button" title="Next page (Right arrow)" aria-label="Next page">&rarr;</button>
+        </div>
         <div class="inspector-mode-group" role="group" aria-label="Inspector layer">
           <button class="insp-mode-btn" data-layer="a" type="button" title="Shortcut: 1">Original (A)</button>
           <button class="insp-mode-btn active" data-layer="diff" type="button" title="Shortcut: 2">Diff Overlay</button>
@@ -257,11 +264,11 @@
       <div id="inspector-blink-badge" class="inspector-blink-badge" hidden>ORIGINAL (A)</div>
     </div>
     <div class="inspector-footer">
-      Drag to pan &middot; Scroll wheel to zoom &middot; Keys <code>1</code> Original, <code>2</code> Diff, <code>3</code> Modified, <code>4</code> Blink A/B, <code>Esc</code> Close
+      Drag to pan &middot; Scroll wheel to zoom &middot; <code>&larr;</code>/<code>&rarr;</code> Page &middot; Keys <code>1</code> Original, <code>2</code> Diff, <code>3</code> Modified, <code>4</code> Blink A/B, <code>Esc</code> Close
     </div>
   </div>
 
-  <script src="./vendor/diff/diff.min.js?v=9"></script>
-  <script type="module" src="./app.js?v=9"></script>
+  <script src="./vendor/diff/diff.min.js?v=10"></script>
+  <script type="module" src="./app.js?v=10"></script>
 </body>
 </html>

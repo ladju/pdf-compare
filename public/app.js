@@ -46,6 +46,7 @@ const clearABtn = document.getElementById('clear-a-btn');
 const clearBBtn = document.getElementById('clear-b-btn');
 const swapBtn = document.getElementById('swap-btn');
 const loadSamplesBtn = document.getElementById('load-samples-btn');
+const resetBtn = document.getElementById('reset-btn');
 const exportReportBtn = document.getElementById('export-report-btn');
 const themeToggleBtn = document.getElementById('theme-toggle-btn');
 const themeIconSun = document.getElementById('theme-icon-sun');
@@ -80,6 +81,8 @@ const visualOpacityVal = document.getElementById('visual-opacity-val');
 
 const inspectorModal = document.getElementById('inspector-modal');
 const inspectorTitle = document.getElementById('inspector-title');
+const inspPrevPageBtn = document.getElementById('insp-prev-page');
+const inspNextPageBtn = document.getElementById('insp-next-page');
 const inspectorStage = document.getElementById('inspector-stage');
 const inspectorCanvasWrap = document.getElementById('inspector-canvas-wrap');
 const inspectorCanvas = document.getElementById('inspector-canvas');
@@ -231,6 +234,7 @@ function updateDropzoneUI(side) {
     nameEl.textContent = '';
     infoEl.textContent = '';
   }
+  resetBtn.disabled = !state.fileA && !state.fileB;
 }
 
 async function handleFileSelect(side, fileObj) {
@@ -313,6 +317,17 @@ clearBBtn.addEventListener('click', (e) => {
   e.stopPropagation();
   state.fileB = null;
   updateDropzoneUI('b');
+  resetResults();
+});
+
+resetBtn.addEventListener('click', () => {
+  state.fileA = null;
+  state.fileB = null;
+  state.visualCanvases.clear();
+  updateDropzoneUI('a');
+  updateDropzoneUI('b');
+  clearError();
+  setStatus(null);
   resetResults();
 });
 
@@ -1038,12 +1053,21 @@ function setInspectorZoom(newZoom) {
   updateInspectorTransform();
 }
 
+function setInspectorPage(pageNum) {
+  const totalPages = state.pageDiffs.length || 1;
+  const clamped = Math.max(1, Math.min(totalPages, pageNum));
+  insp.pageNum = clamped;
+  inspectorTitle.textContent = `Page ${clamped} / ${totalPages}`;
+  inspPrevPageBtn.disabled = clamped <= 1;
+  inspNextPageBtn.disabled = clamped >= totalPages;
+  drawInspectorLayer();
+}
+
 function openInspector(pageNum, initialLayer = 'diff') {
   insp.open = true;
-  insp.pageNum = pageNum;
-  inspectorTitle.textContent = `Page ${pageNum} — Zoom Inspector`;
   inspectorModal.hidden = false;
   document.body.style.overflow = 'hidden';
+  setInspectorPage(pageNum);
   setInspectorLayer(initialLayer);
   requestAnimationFrame(() => fitInspectorToScreen());
 }
@@ -1057,6 +1081,9 @@ function closeInspector() {
     insp.blinkTimer = null;
   }
 }
+
+inspPrevPageBtn.addEventListener('click', () => setInspectorPage(insp.pageNum - 1));
+inspNextPageBtn.addEventListener('click', () => setInspectorPage(insp.pageNum + 1));
 
 inspModeButtons.forEach((btn) => {
   btn.addEventListener('click', () => setInspectorLayer(btn.dataset.layer));
@@ -1108,6 +1135,8 @@ window.addEventListener('mouseup', () => {
 window.addEventListener('keydown', (e) => {
   if (!insp.open) return;
   if (e.key === 'Escape') closeInspector();
+  else if (e.key === 'ArrowLeft') setInspectorPage(insp.pageNum - 1);
+  else if (e.key === 'ArrowRight') setInspectorPage(insp.pageNum + 1);
   else if (e.key === '1') setInspectorLayer('a');
   else if (e.key === '2') setInspectorLayer('diff');
   else if (e.key === '3') setInspectorLayer('b');

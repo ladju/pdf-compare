@@ -805,10 +805,11 @@ body {
 
 .inspector-left,
 .inspector-right,
-.inspector-zoom-group {
+.inspector-zoom-group,
+.inspector-page-nav {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   flex-wrap: wrap;
 }
 
