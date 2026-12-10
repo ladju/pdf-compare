@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PDF Diff — Compare Two PDF Files</title>
+  <meta name="description" content="Compare two PDF documents side-by-side with word-level text diff and pixel-level visual diff." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232563eb' stroke-width='2'><path d='M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z'/><polyline points='14 2 14 8 20 8'/></svg>" />
+  <link rel="stylesheet" href="./styles.css?v=3" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <svg class="brand-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+          <polyline points="14 2 14 8 20 8"/>
+          <line x1="9" y1="15" x2="15" y2="15"/>
+          <line x1="12" y1="12" x2="12" y2="18"/>
+        </svg>
+        <div>
+          <h1>PDF Diff</h1>
+          <span class="brand-sub">Text &amp; Visual Document Comparison</span>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="load-samples-btn" class="btn btn-secondary" type="button">
+          Load Sample PDFs
+        </button>
+        <button id="export-report-btn" class="btn btn-secondary" type="button" disabled>
+          Export Report
+        </button>
+        <button id="theme-toggle-btn" class="btn btn-icon" type="button" title="Toggle light/dark theme" aria-label="Toggle light or dark theme">
+          <svg id="theme-icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" hidden>
+            <circle cx="12" cy="12" r="5"/>
+            <line x1="12" y1="1" x2="12" y2="3"/>
+            <line x1="12" y1="21" x2="12" y2="23"/>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+            <line x1="1" y1="12" x2="3" y2="12"/>
+            <line x1="21" y1="12" x2="23" y2="12"/>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+          </svg>
+          <svg id="theme-icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- File Upload Section -->
+    <section id="upload-section" class="upload-section" aria-label="Select PDF files to compare">
+      <div class="dropzones-grid">
+        <div id="dropzone-a" class="dropzone" tabindex="0" role="button" aria-label="Select Original PDF (A)">
+          <input id="file-input-a" type="file" accept="application/pdf,.pdf" hidden />
+          <div class="dropzone-badge badge-original">ORIGINAL (A)</div>
+          <div id="dropzone-a-empty" class="dropzone-empty">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="17 8 12 3 7 8"/>
+              <line x1="12" y1="3" x2="12" y2="15"/>
+            </svg>
+            <p class="dropzone-title">Drop original PDF here or <span class="link-text">browse</span></p>
+            <p class="dropzone-hint">Processed locally in your browser</p>
+          </div>
+          <div id="dropzone-a-loaded" class="dropzone-loaded" hidden>
+            <div class="file-meta">
+              <span id="file-a-name" class="file-name"></span>
+              <span id="file-a-info" class="file-info"></span>
+            </div>
+            <button id="clear-a-btn" class="btn-clear" type="button" title="Remove Original PDF" aria-label="Remove Original PDF">&times;</button>
+          </div>
+        </div>
+
+        <div class="swap-col">
+          <button id="swap-btn" class="btn btn-icon swap-btn" type="button" title="Swap Original and Modified PDFs" aria-label="Swap Original and Modified PDFs">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="17 1 21 5 17 9"/>
+              <path d="M3 11V9a4 4 0 0 1 4-4h14"/>
+              <polyline points="7 23 3 19 7 15"/>
+              <path d="M21 13v2a4 4 0 0 1-4 4H3"/>
+            </svg>
+          </button>
+        </div>
+
+        <div id="dropzone-b" class="dropzone" tabindex="0" role="button" aria-label="Select Modified PDF (B)">
+          <input id="file-input-b" type="file" accept="application/pdf,.pdf" hidden />
+          <div class="dropzone-badge badge-modified">MODIFIED (B)</div>
+          <div id="dropzone-b-empty" class="dropzone-empty">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="17 8 12 3 7 8"/>
+              <line x1="12" y1="3" x2="12" y2="15"/>
+            </svg>
+            <p class="dropzone-title">Drop modified PDF here or <span class="link-text">browse</span></p>
+            <p class="dropzone-hint">Processed locally in your browser</p>
+          </div>
+          <div id="dropzone-b-loaded" class="dropzone-loaded" hidden>
+            <div class="file-meta">
+              <span id="file-b-name" class="file-name"></span>
+              <span id="file-b-info" class="file-info"></span>
+            </div>
+            <button id="clear-b-btn" class="btn-clear" type="button" title="Remove Modified PDF" aria-label="Remove Modified PDF">&times;</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Status / Loading Banner -->
+    <div id="status-banner" class="status-banner" hidden>
+      <span class="spinner" aria-hidden="true"></span>
+      <span id="status-text">Extracting text and comparing pages...</span>
+    </div>
+
+    <!-- Error Banner -->
+    <div id="error-banner" class="error-banner" role="alert" hidden></div>
+
+    <!-- Results Workspace -->
+    <section id="results-section" class="results-section" hidden>
+      <!-- Summary Metrics Strip -->
+      <div class="summary-bar">
+        <div class="summary-stats">
+          <div class="stat-pill">
+            <span class="stat-label">Pages</span>
+            <span id="stat-pages" class="stat-value">0</span>
+          </div>
+          <div class="stat-pill stat-changed">
+            <span class="stat-label">Changed Pages</span>
+            <span id="stat-changed-pages" class="stat-value">0</span>
+          </div>
+          <div class="stat-pill stat-added">
+            <span class="stat-label">Additions</span>
+            <span id="stat-added" class="stat-value">+0</span>
+          </div>
+          <div class="stat-pill stat-removed">
+            <span class="stat-label">Deletions</span>
+            <span id="stat-removed" class="stat-value">-0</span>
+          </div>
+        </div>
+
+        <div class="nav-controls">
+          <button id="prev-change-btn" class="btn btn-secondary btn-sm" type="button" title="Previous change">
+            &uarr; Prev Change
+          </button>
+          <span id="change-counter" class="change-counter">0 / 0</span>
+          <button id="next-change-btn" class="btn btn-secondary btn-sm" type="button" title="Next change">
+            &darr; Next Change
+          </button>
+        </div>
+      </div>
+
+      <!-- Toolbar: View Mode Tabs + Filters -->
+      <div class="toolbar">
+        <div class="view-tabs" role="tablist" aria-label="Comparison view mode">
+          <button id="tab-visual" class="tab-btn active" role="tab" aria-selected="true" data-mode="visual" type="button">
+            Visual / Pixel Diff
+          </button>
+          <button id="tab-side-by-side" class="tab-btn" role="tab" aria-selected="false" data-mode="side-by-side" type="button">
+            Side-by-Side Text
+          </button>
+          <button id="tab-unified" class="tab-btn" role="tab" aria-selected="false" data-mode="unified" type="button">
+            Unified Text
+          </button>
+        </div>
+
+        <div class="toolbar-filters">
+          <label class="checkbox-label">
+            <input id="changes-only-toggle" type="checkbox" />
+            <span>Changed pages only</span>
+          </label>
+          <div class="search-box">
+            <input id="search-input" type="search" placeholder="Filter lines..." aria-label="Filter diff lines" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Visual Diff Controls (only shown in Visual mode) -->
+      <div id="visual-controls" class="visual-controls">
+        <div class="visual-control-group">
+          <label for="visual-layout-select">Layout:</label>
+          <select id="visual-layout-select">
+            <option value="three-up">3-Column (Original | Diff | Modified)</option>
+            <option value="overlay">Diff Overlay Only</option>
+          </select>
+        </div>
+        <div class="visual-control-group">
+          <label for="visual-threshold">Sensitivity:</label>
+          <input id="visual-threshold" type="range" min="5" max="80" value="25" />
+          <span id="visual-threshold-val" class="mono-val">25</span>
+        </div>
+        <div class="visual-control-group">
+          <label for="visual-opacity">Base Opacity:</label>
+          <input id="visual-opacity" type="range" min="10" max="90" value="35" />
+          <span id="visual-opacity-val" class="mono-val">35%</span>
+        </div>
+      </div>
+
+      <!-- Page-by-Page Diff Container -->
+      <div id="diff-container" class="diff-container"></div>
+    </section>
+
+    <!-- Empty State Hint -->
+    <section id="empty-hint" class="empty-hint">
+      <p>Select or drop two PDF files above to inspect every added, removed, and modified line—plus pixel-level visual changes.</p>
+    </section>
+  </main>
+
+  <script src="./vendor/diff/diff.min.js?v=4"></script>
+  <script type="module" src="./app.js?v=4"></script>
+</body>
+</html>

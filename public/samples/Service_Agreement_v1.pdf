@@ -1,0 +1,74 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+2 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+3 0 obj
+<< /Type /Pages /Kids [5 0 R 7 0 R] /Count 2 >>
+endobj
+4 0 obj
+<< /Length 2110 >>
+stream
+0.95 0.96 0.98 rg 54 710 504 44 re f 0.82 0.85 0.90 RG 1 w 54 710 504 44 re S
+BT /F2 16 Tf 0.08 0.11 0.16 rg 1 0 0 1 70 734 Tm (MASTER SERVICES AGREEMENT) Tj ET
+BT /F1 10 Tf 0.38 0.43 0.50 rg 1 0 0 1 70 718 Tm (Version 1.0  |  Effective Date: January 15, 2026) Tj ET
+BT /F2 13 Tf 0.12 0.14 0.18 rg 1 0 0 1 54 676 Tm (1. Scope of Services) Tj ET
+BT /F1 11 Tf 0.12 0.14 0.18 rg 1 0 0 1 54 656 Tm (Provider agrees to deliver cloud infrastructure monitoring, automated backup) Tj ET
+BT /F1 11 Tf 0.12 0.14 0.18 rg 1 0 0 1 54 640 Tm (management, and quarterly security audits for Client production workloads.) Tj ET
+BT /F1 11 Tf 0.12 0.14 0.18 rg 1 0 0 1 54 624 Tm (Standard support hours are Monday through Friday, 9:00 AM to 5:00 PM PST.) Tj ET
+BT /F2 13 Tf 0.12 0.14 0.18 rg 1 0 0 1 54 588 Tm (2. Service Level Agreement \(SLA\)) Tj ET
+BT /F1 11 Tf 0.12 0.14 0.18 rg 1 0 0 1 54 568 Tm (Provider guarantees 99.9% monthly uptime for all covered production systems.) Tj ET
+BT /F1 11 Tf 0.12 0.14 0.18 rg 1 0 0 1 54 552 Tm (Critical incident response time shall not exceed 4 hours from ticket submission.) Tj ET
+BT /F1 11 Tf 0.12 0.14 0.18 rg 1 0 0 1 54 536 Tm (Scheduled maintenance windows occur on Sundays between 02:00 and 04:00 UTC.) Tj ET
+BT /F2 13 Tf 0.12 0.14 0.18 rg 1 0 0 1 54 500 Tm (3. Compensation & Payment Terms) Tj ET
+BT /F1 11 Tf 0.12 0.14 0.18 rg 1 0 0 1 54 480 Tm (Client shall pay a monthly retainer fee of $4,500 USD, invoiced on the first) Tj ET
+BT /F1 11 Tf 0.12 0.14 0.18 rg 1 0 0 1 54 464 Tm (business day of each calendar month. Invoices are due Net 30 days.) Tj ET
+BT /F1 11 Tf 0.12 0.14 0.18 rg 1 0 0 1 54 448 Tm (Late payments accrue interest at 1.0% per month.) Tj ET
+BT /F2 13 Tf 0.12 0.14 0.18 rg 1 0 0 1 54 412 Tm (4. Term and Termination) Tj ET
+BT /F1 11 Tf 0.12 0.14 0.18 rg 1 0 0 1 54 392 Tm (This Agreement remains in effect for an initial term of 12 months.) Tj ET
+BT /F1 11 Tf 0.12 0.14 0.18 rg 1 0 0 1 54 376 Tm (Either party may terminate with 30 days written notice prior to renewal.) Tj ET
+BT /F1 9 Tf 0.45 0.50 0.56 rg 1 0 0 1 54 60 Tm (Page 1 of 2  -  Confidential) Tj ET
+endstream
+endobj
+5 0 obj
+<< /Type /Page /Parent 3 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 4 0 R >>
+endobj
+6 0 obj
+<< /Length 970 >>
+stream
+BT /F2 14 Tf 0.12 0.14 0.18 rg 1 0 0 1 54 730 Tm (SCHEDULE A: PRICING & DELIVERABLES) Tj ET
+0.97 0.98 0.99 rg 54 610 504 100 re f 0.82 0.85 0.90 RG 1 w 54 610 504 100 re S
+BT /F2 11 Tf 0.12 0.14 0.18 rg 1 0 0 1 70 686 Tm (Tier: Standard Managed Cloud) Tj ET
+BT /F1 11 Tf 0.12 0.14 0.18 rg 1 0 0 1 70 666 Tm (- Monitored Nodes: Up to 25 instances) Tj ET
+BT /F1 11 Tf 0.12 0.14 0.18 rg 1 0 0 1 70 648 Tm (- Backup Retention: 30 days) Tj ET
+BT /F1 11 Tf 0.12 0.14 0.18 rg 1 0 0 1 70 630 Tm (- Monthly Fee: $4,500 USD) Tj ET
+BT /F2 13 Tf 0.12 0.14 0.18 rg 1 0 0 1 54 574 Tm (5. Data Protection & Confidentiality) Tj ET
+BT /F1 11 Tf 0.12 0.14 0.18 rg 1 0 0 1 54 554 Tm (All Client data is encrypted at rest using AES-256 and in transit via TLS 1.3.) Tj ET
+BT /F1 11 Tf 0.12 0.14 0.18 rg 1 0 0 1 54 538 Tm (Provider shall notify Client within 48 hours of any confirmed security breach.) Tj ET
+BT /F1 9 Tf 0.45 0.50 0.56 rg 1 0 0 1 54 60 Tm (Page 2 of 2  -  Confidential) Tj ET
+endstream
+endobj
+7 0 obj
+<< /Type /Page /Parent 3 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 6 0 R >>
+endobj
+8 0 obj
+<< /Type /Catalog /Pages 3 0 R >>
+endobj
+xref
+0 9
+0000000000 65535 f 
+0000000009 00000 n 
+0000000079 00000 n 
+0000000154 00000 n 
+0000000217 00000 n 
+0000002379 00000 n 
+0000002515 00000 n 
+0000003536 00000 n 
+0000003672 00000 n 
+trailer
+<< /Size 9 /Root 8 0 R >>
+startxref
+3721
+%%EOF
