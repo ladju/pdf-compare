@@ -5,6 +5,14 @@ import { SAMPLE_A, SAMPLE_B } from './samples/samples.js';
 globalThis.pdfjsWorker = pdfjsWorker;
 pdfjsLib.GlobalWorkerOptions.workerSrc = new URL('./vendor/pdfjs/pdf.worker.min.mjs', import.meta.url).href;
 
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch((err) => {
+      console.warn('Service worker registration failed:', err);
+    });
+  });
+}
+
 const state = {
   fileA: null, // { name, size, doc, pagesText: string[][] }
   fileB: null,
