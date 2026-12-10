@@ -96,8 +96,7 @@ const inspCloseBtn = document.getElementById('insp-close-btn');
 // Theme
 function initTheme() {
   const saved = localStorage.getItem('pdf-diff-theme');
-  const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-  const theme = saved || (prefersDark ? 'dark' : 'light');
+  const theme = saved || 'light';
   applyTheme(theme);
 }
 
