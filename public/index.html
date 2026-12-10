@@ -6,7 +6,7 @@
   <title>PDF Diff — Compare Two PDF Files</title>
   <meta name="description" content="Compare two PDF documents side-by-side with word-level text diff and pixel-level visual diff." />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232563eb' stroke-width='2'><path d='M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z'/><polyline points='14 2 14 8 20 8'/></svg>" />
-  <link rel="stylesheet" href="./styles.css?v=3" />
+  <link rel="stylesheet" href="./styles.css?v=5" />
 </head>
 <body>
   <header class="topbar">
@@ -184,7 +184,15 @@
           <label for="visual-layout-select">Layout:</label>
           <select id="visual-layout-select">
             <option value="three-up">3-Column (Original | Diff | Modified)</option>
-            <option value="overlay">Diff Overlay Only</option>
+            <option value="overlay">Diff Overlay Only (Full Width)</option>
+          </select>
+        </div>
+        <div class="visual-control-group">
+          <label for="visual-scale-select">Quality:</label>
+          <select id="visual-scale-select">
+            <option value="1.5">Standard (1.5x)</option>
+            <option value="2.5" selected>High (2.5x)</option>
+            <option value="3.5">Ultra (3.5x)</option>
           </select>
         </div>
         <div class="visual-control-group">
@@ -197,6 +205,7 @@
           <input id="visual-opacity" type="range" min="10" max="90" value="35" />
           <span id="visual-opacity-val" class="mono-val">35%</span>
         </div>
+        <span class="visual-tip">Click any page image to zoom &amp; pan</span>
       </div>
 
       <!-- Page-by-Page Diff Container -->
@@ -209,7 +218,44 @@
     </section>
   </main>
 
-  <script src="./vendor/diff/diff.min.js?v=4"></script>
-  <script type="module" src="./app.js?v=4"></script>
+  <!-- Full-Screen Visual Zoom Inspector Modal -->
+  <div id="inspector-modal" class="inspector-modal" role="dialog" aria-modal="true" aria-label="Visual Page Inspector" hidden>
+    <div class="inspector-toolbar">
+      <div class="inspector-left">
+        <span id="inspector-title" class="inspector-title">Page 1</span>
+        <div class="inspector-mode-group" role="group" aria-label="Inspector layer">
+          <button class="insp-mode-btn" data-layer="a" type="button" title="Shortcut: 1">Original (A)</button>
+          <button class="insp-mode-btn active" data-layer="diff" type="button" title="Shortcut: 2">Diff Overlay</button>
+          <button class="insp-mode-btn" data-layer="b" type="button" title="Shortcut: 3">Modified (B)</button>
+          <button class="insp-mode-btn" data-layer="blink" type="button" title="Auto-toggle A/B (Shortcut: 4)">Blink A/B</button>
+        </div>
+      </div>
+
+      <div class="inspector-right">
+        <div class="inspector-zoom-group">
+          <button id="insp-zoom-out" class="btn btn-sm" type="button" title="Zoom out (-)">&minus;</button>
+          <span id="insp-zoom-label" class="mono-val insp-zoom-label">100%</span>
+          <button id="insp-zoom-in" class="btn btn-sm" type="button" title="Zoom in (+)">+</button>
+          <button id="insp-zoom-fit" class="btn btn-sm" type="button" title="Fit to screen">Fit</button>
+          <button id="insp-zoom-200" class="btn btn-sm" type="button">200%</button>
+          <button id="insp-zoom-350" class="btn btn-sm" type="button">350%</button>
+        </div>
+        <button id="insp-close-btn" class="btn btn-sm" type="button" title="Close (Esc)">&times; Close</button>
+      </div>
+    </div>
+
+    <div id="inspector-stage" class="inspector-stage">
+      <div id="inspector-canvas-wrap" class="inspector-canvas-wrap">
+        <canvas id="inspector-canvas"></canvas>
+      </div>
+      <div id="inspector-blink-badge" class="inspector-blink-badge" hidden>ORIGINAL (A)</div>
+    </div>
+    <div class="inspector-footer">
+      Drag to pan &middot; Scroll wheel to zoom &middot; Keys <code>1</code> Original, <code>2</code> Diff, <code>3</code> Modified, <code>4</code> Blink A/B, <code>Esc</code> Close
+    </div>
+  </div>
+
+  <script src="./vendor/diff/diff.min.js?v=5"></script>
+  <script type="module" src="./app.js?v=5"></script>
 </body>
 </html>

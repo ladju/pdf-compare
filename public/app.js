@@ -15,8 +15,10 @@ const state = {
   changeElements: [],
   activeChangeIdx: -1,
   visualLayout: 'three-up',
+  visualScale: 2.5,
   visualThreshold: 25,
   visualOpacity: 35,
+  visualCanvases: new Map(), // pageNum -> { canvasA, canvasB, diffCanvas }
 };
 
 // DOM Elements
@@ -62,10 +64,26 @@ const searchInput = document.getElementById('search-input');
 
 const visualControls = document.getElementById('visual-controls');
 const visualLayoutSelect = document.getElementById('visual-layout-select');
+const visualScaleSelect = document.getElementById('visual-scale-select');
 const visualThreshold = document.getElementById('visual-threshold');
 const visualThresholdVal = document.getElementById('visual-threshold-val');
 const visualOpacity = document.getElementById('visual-opacity');
 const visualOpacityVal = document.getElementById('visual-opacity-val');
+
+const inspectorModal = document.getElementById('inspector-modal');
+const inspectorTitle = document.getElementById('inspector-title');
+const inspectorStage = document.getElementById('inspector-stage');
+const inspectorCanvasWrap = document.getElementById('inspector-canvas-wrap');
+const inspectorCanvas = document.getElementById('inspector-canvas');
+const inspectorBlinkBadge = document.getElementById('inspector-blink-badge');
+const inspModeButtons = document.querySelectorAll('.insp-mode-btn');
+const inspZoomLabel = document.getElementById('insp-zoom-label');
+const inspZoomInBtn = document.getElementById('insp-zoom-in');
+const inspZoomOutBtn = document.getElementById('insp-zoom-out');
+const inspZoomFitBtn = document.getElementById('insp-zoom-fit');
+const inspZoom200Btn = document.getElementById('insp-zoom-200');
+const inspZoom350Btn = document.getElementById('insp-zoom-350');
+const inspCloseBtn = document.getElementById('insp-close-btn');
 
 // Theme
 function initTheme() {
@@ -744,8 +762,9 @@ async function renderVisualPage(card, pd) {
   const grid = document.createElement('div');
   grid.className = `visual-grid ${state.visualLayout === 'overlay' ? 'overlay-only' : ''}`;
 
-  const canvasA = pd.existsA ? await renderPageToCanvas(state.fileA.doc, pd.pageNum) : null;
-  const canvasB = pd.existsB ? await renderPageToCanvas(state.fileB.doc, pd.pageNum) : null;
+  const scale = state.visualScale;
+  const canvasA = pd.existsA ? await renderPageToCanvas(state.fileA.doc, pd.pageNum, scale) : null;
+  const canvasB = pd.existsB ? await renderPageToCanvas(state.fileB.doc, pd.pageNum, scale) : null;
 
   const width = Math.max(canvasA?.width || 0, canvasB?.width || 0) || 600;
   const height = Math.max(canvasA?.height || 0, canvasB?.height || 0) || 800;
@@ -805,6 +824,8 @@ async function renderVisualPage(card, pd) {
   const pct = ((changedPixels / totalPixels) * 100).toFixed(2);
   pd.pixelDiffPct = pct;
 
+  state.visualCanvases.set(pd.pageNum, { canvasA, canvasB, diffCanvas });
+
   const metricEl = card.querySelector(`#pixel-metric-${pd.pageNum}`);
   if (metricEl) {
     metricEl.textContent = `${pct}% pixels changed`;
@@ -817,8 +838,13 @@ async function renderVisualPage(card, pd) {
     paneA.innerHTML = `<div class="canvas-label"><span>Original (A)</span></div>`;
     const frameA = document.createElement('div');
     frameA.className = 'canvas-frame';
-    if (canvasA) frameA.appendChild(canvasA);
-    else frameA.innerHTML = '<div class="no-changes-msg">No page</div>';
+    frameA.title = 'Click to zoom & pan';
+    if (canvasA) {
+      frameA.appendChild(canvasA);
+      frameA.addEventListener('click', () => openInspector(pd.pageNum, 'a'));
+    } else {
+      frameA.innerHTML = '<div class="no-changes-msg">No page</div>';
+    }
     paneA.appendChild(frameA);
     grid.appendChild(paneA);
   }
@@ -828,7 +854,9 @@ async function renderVisualPage(card, pd) {
   paneDiff.innerHTML = `<div class="canvas-label"><span>Visual Diff Overlay</span><span>${pct}% diff</span></div>`;
   const frameDiff = document.createElement('div');
   frameDiff.className = 'canvas-frame';
+  frameDiff.title = 'Click to zoom & pan';
   frameDiff.appendChild(diffCanvas);
+  frameDiff.addEventListener('click', () => openInspector(pd.pageNum, 'diff'));
   paneDiff.appendChild(frameDiff);
   grid.appendChild(paneDiff);
 
@@ -838,8 +866,13 @@ async function renderVisualPage(card, pd) {
     paneB.innerHTML = `<div class="canvas-label"><span>Modified (B)</span></div>`;
     const frameB = document.createElement('div');
     frameB.className = 'canvas-frame';
-    if (canvasB) frameB.appendChild(canvasB);
-    else frameB.innerHTML = '<div class="no-changes-msg">No page</div>';
+    frameB.title = 'Click to zoom & pan';
+    if (canvasB) {
+      frameB.appendChild(canvasB);
+      frameB.addEventListener('click', () => openInspector(pd.pageNum, 'b'));
+    } else {
+      frameB.innerHTML = '<div class="no-changes-msg">No page</div>';
+    }
     paneB.appendChild(frameB);
     grid.appendChild(paneB);
   }
@@ -910,6 +943,170 @@ searchInput.addEventListener('input', async () => {
 visualLayoutSelect.addEventListener('change', async () => {
   state.visualLayout = visualLayoutSelect.value;
   if (state.mode === 'visual' && state.fileA && state.fileB) await renderDiffView();
+});
+
+visualScaleSelect.addEventListener('change', async () => {
+  state.visualScale = Number(visualScaleSelect.value);
+  if (state.mode === 'visual' && state.fileA && state.fileB) await renderDiffView();
+});
+
+// Full-Screen Visual Zoom Inspector
+const insp = {
+  open: false,
+  pageNum: 1,
+  layer: 'diff', // 'a' | 'diff' | 'b' | 'blink'
+  zoom: 1,
+  panX: 0,
+  panY: 0,
+  dragging: false,
+  startX: 0,
+  startY: 0,
+  blinkTimer: null,
+  blinkSide: 'a',
+};
+
+function updateInspectorTransform() {
+  inspectorCanvasWrap.style.transform = `translate(${insp.panX}px, ${insp.panY}px) scale(${insp.zoom})`;
+  inspZoomLabel.textContent = `${Math.round(insp.zoom * 100)}%`;
+}
+
+function drawInspectorLayer() {
+  const entry = state.visualCanvases.get(insp.pageNum);
+  if (!entry) return;
+
+  let src = entry.diffCanvas;
+  if (insp.layer === 'a') src = entry.canvasA || entry.diffCanvas;
+  else if (insp.layer === 'b') src = entry.canvasB || entry.diffCanvas;
+  else if (insp.layer === 'blink') {
+    src = insp.blinkSide === 'a' ? (entry.canvasA || entry.diffCanvas) : (entry.canvasB || entry.diffCanvas);
+    inspectorBlinkBadge.textContent = insp.blinkSide === 'a' ? 'ORIGINAL (A)' : 'MODIFIED (B)';
+    inspectorBlinkBadge.hidden = false;
+  }
+
+  if (insp.layer !== 'blink') {
+    inspectorBlinkBadge.hidden = true;
+  }
+
+  if (!src) return;
+  if (inspectorCanvas.width !== src.width || inspectorCanvas.height !== src.height) {
+    inspectorCanvas.width = src.width;
+    inspectorCanvas.height = src.height;
+  }
+  const ctx = inspectorCanvas.getContext('2d');
+  ctx.clearRect(0, 0, inspectorCanvas.width, inspectorCanvas.height);
+  ctx.drawImage(src, 0, 0);
+}
+
+function setInspectorLayer(layer) {
+  insp.layer = layer;
+  inspModeButtons.forEach((btn) => btn.classList.toggle('active', btn.dataset.layer === layer));
+  if (insp.blinkTimer) {
+    clearInterval(insp.blinkTimer);
+    insp.blinkTimer = null;
+  }
+  if (layer === 'blink') {
+    insp.blinkSide = 'a';
+    insp.blinkTimer = setInterval(() => {
+      insp.blinkSide = insp.blinkSide === 'a' ? 'b' : 'a';
+      drawInspectorLayer();
+    }, 650);
+  }
+  drawInspectorLayer();
+}
+
+function fitInspectorToScreen() {
+  const stageRect = inspectorStage.getBoundingClientRect();
+  const w = inspectorCanvas.width || 1;
+  const h = inspectorCanvas.height || 1;
+  const scaleX = (stageRect.width - 32) / w;
+  const scaleY = (stageRect.height - 32) / h;
+  insp.zoom = Math.max(0.2, Math.min(4, Math.min(scaleX, scaleY)));
+  insp.panX = 0;
+  insp.panY = 0;
+  updateInspectorTransform();
+}
+
+function setInspectorZoom(newZoom) {
+  insp.zoom = Math.max(0.2, Math.min(6, newZoom));
+  updateInspectorTransform();
+}
+
+function openInspector(pageNum, initialLayer = 'diff') {
+  insp.open = true;
+  insp.pageNum = pageNum;
+  inspectorTitle.textContent = `Page ${pageNum} — Zoom Inspector`;
+  inspectorModal.hidden = false;
+  document.body.style.overflow = 'hidden';
+  setInspectorLayer(initialLayer);
+  requestAnimationFrame(() => fitInspectorToScreen());
+}
+
+function closeInspector() {
+  insp.open = false;
+  inspectorModal.hidden = true;
+  document.body.style.overflow = '';
+  if (insp.blinkTimer) {
+    clearInterval(insp.blinkTimer);
+    insp.blinkTimer = null;
+  }
+}
+
+inspModeButtons.forEach((btn) => {
+  btn.addEventListener('click', () => setInspectorLayer(btn.dataset.layer));
+});
+
+inspZoomInBtn.addEventListener('click', () => setInspectorZoom(insp.zoom * 1.25));
+inspZoomOutBtn.addEventListener('click', () => setInspectorZoom(insp.zoom / 1.25));
+inspZoomFitBtn.addEventListener('click', fitInspectorToScreen);
+inspZoom200Btn.addEventListener('click', () => {
+  insp.panX = 0;
+  insp.panY = 0;
+  setInspectorZoom(2);
+});
+inspZoom350Btn.addEventListener('click', () => {
+  insp.panX = 0;
+  insp.panY = 0;
+  setInspectorZoom(3.5);
+});
+inspCloseBtn.addEventListener('click', closeInspector);
+
+inspectorStage.addEventListener('wheel', (e) => {
+  if (!insp.open) return;
+  e.preventDefault();
+  const factor = e.deltaY < 0 ? 1.15 : 1 / 1.15;
+  setInspectorZoom(insp.zoom * factor);
+}, { passive: false });
+
+inspectorStage.addEventListener('mousedown', (e) => {
+  if (!insp.open) return;
+  insp.dragging = true;
+  insp.startX = e.clientX - insp.panX;
+  insp.startY = e.clientY - insp.panY;
+  inspectorStage.classList.add('panning');
+});
+
+window.addEventListener('mousemove', (e) => {
+  if (!insp.dragging) return;
+  insp.panX = e.clientX - insp.startX;
+  insp.panY = e.clientY - insp.startY;
+  updateInspectorTransform();
+});
+
+window.addEventListener('mouseup', () => {
+  if (!insp.dragging) return;
+  insp.dragging = false;
+  inspectorStage.classList.remove('panning');
+});
+
+window.addEventListener('keydown', (e) => {
+  if (!insp.open) return;
+  if (e.key === 'Escape') closeInspector();
+  else if (e.key === '1') setInspectorLayer('a');
+  else if (e.key === '2') setInspectorLayer('diff');
+  else if (e.key === '3') setInspectorLayer('b');
+  else if (e.key === '4') setInspectorLayer('blink');
+  else if (e.key === '+' || e.key === '=') setInspectorZoom(insp.zoom * 1.25);
+  else if (e.key === '-') setInspectorZoom(insp.zoom / 1.25);
 });
 
 visualThreshold.addEventListener('input', () => {
