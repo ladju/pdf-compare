@@ -147,7 +147,9 @@ function escapeHtml(str) {
   return str
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;');
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
 }
 
 /**
@@ -202,7 +204,7 @@ function joinLineItems(items) {
 }
 
 async function loadPdfFromBuffer(buffer, name, size) {
-  const loadingTask = pdfjsLib.getDocument({ data: buffer });
+  const loadingTask = pdfjsLib.getDocument({ data: buffer, isEvalSupported: false });
   const doc = await loadingTask.promise;
   const pagesText = [];
   for (let i = 1; i <= doc.numPages; i++) {

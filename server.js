@@ -4,11 +4,16 @@ const path = require('path');
 
 const app = express();
 const PORT = process.env.PORT || 3456;
+const HOST = process.env.HOST || '127.0.0.1';
+
+app.disable('x-powered-by');
 
 app.use((_req, res, next) => {
   res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
   res.setHeader('Pragma', 'no-cache');
   res.setHeader('Expires', '0');
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('Referrer-Policy', 'no-referrer');
   next();
 });
 
@@ -30,6 +35,6 @@ app.get('/health', (_req, res) => {
   res.json({ ok: true });
 });
 
-app.listen(PORT, () => {
-  console.log(`PDF Compare app running at http://localhost:${PORT}`);
+app.listen(PORT, HOST, () => {
+  console.log(`PDF Compare app running at http://${HOST}:${PORT}`);
 });
