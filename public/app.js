@@ -152,12 +152,47 @@ function escapeHtml(str) {
     .replace(/'/g, '&#39;');
 }
 
+const PDFJS_ASSET_BASE = new URL('./vendor/pdfjs/', import.meta.url).href;
+
 /**
- * Extract structured text lines from a PDF.js page by grouping items on similar Y baselines.
+ * Extract structured text lines from a PDF.js page (including form fields and FreeText annotations)
+ * by grouping items on similar Y baselines.
  */
 async function extractPageLines(page) {
-  const content = await page.getTextContent();
-  const items = content.items.filter((item) => item.str && item.str.trim().length > 0);
+  const [content, annotations] = await Promise.all([
+    page.getTextContent(),
+    page.getAnnotations().catch(() => []),
+  ]);
+
+  const items = content.items
+    .filter((item) => item.str && item.str.trim().length > 0)
+    .map((item) => ({
+      str: item.str,
+      width: item.width || 0,
+      transform: item.transform,
+    }));
+
+  for (const annot of annotations) {
+    let rawText = '';
+    if (annot.subtype === 'Widget' && annot.fieldType === 'Tx' && typeof annot.fieldValue === 'string') {
+      rawText = annot.fieldValue;
+    } else if (annot.subtype === 'FreeText' && typeof annot.contentsObj?.str === 'string') {
+      rawText = annot.contentsObj.str;
+    }
+    if (rawText && rawText.trim()) {
+      const x = Array.isArray(annot.rect) ? annot.rect[0] : 0;
+      const topY = Array.isArray(annot.rect) ? annot.rect[3] : 0;
+      const annotLines = rawText.split(/\r\n?|\n/).filter((l) => l.trim().length > 0);
+      annotLines.forEach((lineStr, idx) => {
+        items.push({
+          str: lineStr.trim(),
+          width: lineStr.length * 6,
+          transform: [1, 0, 0, 1, x, topY - idx * 12],
+        });
+      });
+    }
+  }
+
   if (items.length === 0) return [];
 
   // Sort top-to-bottom (PDF Y grows upward, so higher Y first), then left-to-right
@@ -204,7 +239,15 @@ function joinLineItems(items) {
 }
 
 async function loadPdfFromBuffer(buffer, name, size) {
-  const loadingTask = pdfjsLib.getDocument({ data: buffer, isEvalSupported: false });
+  const loadingTask = pdfjsLib.getDocument({
+    data: buffer,
+    isEvalSupported: false,
+    cMapUrl: `${PDFJS_ASSET_BASE}cmaps/`,
+    cMapPacked: true,
+    standardFontDataUrl: `${PDFJS_ASSET_BASE}standard_fonts/`,
+    wasmUrl: `${PDFJS_ASSET_BASE}wasm/`,
+    iccUrl: `${PDFJS_ASSET_BASE}iccs/`,
+  });
   const doc = await loadingTask.promise;
   const pagesText = [];
   for (let i = 1; i <= doc.numPages; i++) {
